@@ -1,0 +1,1393 @@
+# =============================================================================
+# AVIATION OPERATION SYSTEM MARKUP LANGUAGE (AOSML) — v1.0
+# =============================================================================
+# Operator:          Skylink Charter (Pty) Ltd
+# Operation Type:    Bush Charter — Safari Lodge Transfers, Cargo, Scheduled
+# Primary Base:      Maun International Airport (FBMN), Botswana
+# Regulatory Body:   Botswana Civil Aviation Authority (BCAA)
+# Safety Framework:  ICAO Doc 9859 (SMS), CAR Part 12, SA-CATS 12
+# AOSML Version:     1.0
+# File Version:      1.0.0
+# Last Updated:      2026-02-23
+# Purpose:           AI safety scenario simulation — predictive hazard generation
+# =============================================================================
+
+metadata:
+  operator_name:         "Skylink Charter (Pty) Ltd"
+  icao_operator_code:    "SKY"
+  operation_types:
+    - safari_lodge_transfers
+    - cargo_freight
+    - scheduled_regional
+  base_country:          "Botswana"
+  regulatory_authority:  "BCAA"
+  aosml_version:         "1.0"
+  simulation_notes: >
+    This file defines the complete operational system for Skylink Charter.
+    The scenario engine should perturb components, interfaces, barriers, and
+    environmental conditions to generate realistic hazard and incident scenarios
+    aligned to ICAO Doc 9859 risk taxonomy. All generated scenarios are tagged
+    is_simulated: true and written to the SMS database via the safety agent.
+
+
+# =============================================================================
+# FLEET
+# =============================================================================
+
+fleet:
+
+  - id: AC_C208
+    name: "Cessna 208B Grand Caravan"
+    icao_designator: C208B
+    category: single_turboprop
+    count: 18
+    primary_role:
+      - safari_lodge_transfers
+      - cargo_freight
+    max_pax: 11
+    max_payload_kg: 1600
+    engine:
+      id: ENG_PT6A114A
+      type: "Pratt & Whitney PT6A-114A"
+      count: 1
+      redundancy: none                    # SINGLE ENGINE — critical hazard factor
+      tbo_hours: 3600
+      failure_rate_per_1000h: 0.0000015385
+    systems:
+      - id: SYS_C208_AVIONICS
+        name: "Garmin G1000"
+        redundancy: dual_display
+        failure_rate_per_1000h: 0.01
+      - id: SYS_C208_FUEL
+        name: "Fuel System"
+        redundancy: none
+        failure_rate_per_1000h: 0.01
+      - id: SYS_C208_FLAPS
+        name: "Fowler Flap System"
+        redundancy: none
+        failure_rate_per_1000h: 0.02
+      - id: SYS_C208_LANDING_GEAR
+        name: "Fixed Tricycle Gear"
+        redundancy: N/A                   # fixed gear — no retraction system
+        failure_rate_per_1000h: 0.01
+    performance:
+      vso_kts: 61
+      vx_kts: 82
+      cruise_kts: 150
+      service_ceiling_ft: 25000
+      range_nm: 900
+      typical_sector_nm: 100              # average bush transfer sector
+      min_runway_length_m: 800
+    airworthiness:
+      mel_applicable: true
+      cdl_applicable: false
+      age_years_range: [8, 18]           # fleet age spread
+    risk_profile:
+      single_engine_exposure: CRITICAL   # no redundancy — engine failure = emergency
+      low_level_operations: HIGH         # bush strip approaches below 500ft AGL
+      weight_and_balance_sensitivity: HIGH  # frequent mixed pax/cargo loads
+      runway_over_run_risk: MEDIUM
+
+
+  - id: AC_C210
+    name: "Cessna 210 Centurion"
+    icao_designator: C210
+    category: single_piston
+    count: 1
+    primary_role:
+      - safari_lodge_transfers
+      - light_cargo
+    max_pax: 5
+    max_payload_kg: 450
+    engine:
+      id: ENG_IO520
+      type: "Continental IO-520 / IO-550"
+      count: 1
+      redundancy: none                   # SINGLE ENGINE PISTON
+      tbo_hours: 1700
+      failure_rate_per_1000h: 0.02      # higher failure rate — piston engine
+    systems:
+      - id: SYS_C210_AVIONICS
+        name: "Legacy avionics"
+        redundancy: partial
+        failure_rate_per_1000h: 0.05
+      - id: SYS_C210_RETRACT_GEAR
+        name: "Retractable Undercarriage"
+        redundancy: manual_backup
+        failure_rate_per_1000h: 0.09
+      - id: SYS_C210_FUEL
+        name: "Fuel System (2 tanks)"
+        redundancy: dual_tank
+        failure_rate_per_1000h: 0.04
+    performance:
+      vso_kts: 60
+      cruise_kts: 150
+      service_ceiling_ft: 17300
+      range_nm: 800
+      typical_sector_nm: 100
+      min_runway_length_m: 700
+    airworthiness:
+      mel_applicable: false              # no MEL — go/no-go on tech log defects
+      cdl_applicable: false
+      age_years_range: [20, 50]         # older fleet — higher latent defect risk
+    risk_profile:
+      piston_engine_exposure: CRITICAL
+      gear_up_landing_risk: MEDIUM
+      aging_aircraft_latent_defects: MEDIUM
+      fuel_management_risk: MEDIUM        # manual tank selection, long sectors
+      runway_over_run_risk: MEDIUM
+
+  - id: AC_GA8
+    name: "Gippsland GA8 Airvan"
+    icao_designator: GA8
+    category: single_piston
+    count: 2
+    primary_role:
+      - safari_lodge_transfers
+      - light_cargo
+    max_pax: 6
+    max_payload_kg: 680
+    engine:
+      id: ENG_IO540
+      type: "Lycoming IO-540-K"
+      count: 1
+      redundancy: none                   # SINGLE ENGINE PISTON
+      tbo_hours: 2000
+      failure_rate_per_1000h: 0.02      # higher failure rate — piston engine
+    systems:
+      - id: SYS_GA8_AVIONICS
+        name: "Legacy avionics"
+        redundancy: partial
+        failure_rate_per_1000h: 0.05
+      - id: SYS_GA8_FUEL
+        name: "Fuel System (2 tanks)"
+        redundancy: dual_tank
+        failure_rate_per_1000h: 0.04
+    performance:
+      vso_kts: 65
+      cruise_kts: 120
+      service_ceiling_ft: 12000
+      range_nm: 600
+      typical_sector_nm: 100
+      min_runway_length_m: 700
+    airworthiness:
+      mel_applicable: false              # no MEL — go/no-go on tech log defects
+      cdl_applicable: false
+      age_years_range: [10, 20]         # older fleet — higher latent defect risk
+    risk_profile:
+      piston_engine_exposure: CRITICAL
+      aging_aircraft_latent_defects: LOW
+      fuel_management_risk: MEDIUM        # manual tank selection, long sectors
+      runway_over_run_risk: MEDIUM
+
+
+# =============================================================================
+# DEPARTMENTS & COMPONENTS
+# =============================================================================
+
+departments:
+
+  # ---------------------------------------------------------------------------
+  - id: DEPT_FLIGHT_OPS
+    name: "Flight Operations"
+    accountable_manager: "Head of Flight Operations"
+    # ── Components ────────────────────────────────────────────────────────────
+    components:
+
+      - id: COMP_CHIEF_PILOT
+        name: "Chief Pilot"
+        type: human_role
+        count: 1
+        qualifications:
+          - CPL
+          - type_ratings: [C208, GA8, C210]
+          - instructor_rating: false
+          - bush_strip_endorsement: true
+        responsibilities:
+          - pilot_standards_and_checking
+          - route_and_strip_authorisation
+          - ops_manual_compliance
+          - crm_culture
+        workload_model:
+          normal: 0.25                  # flying AND admin duties
+          peak: 0.50                    # high season (Jun-Oct) — scheduling pressure
+        interface_compression:          # this role doubles as dispatcher and ops controller
+          acts_as: [COMP_OPS_CONTROL]
+          compression_risk: LOW        # single point of failure for multiple critical functions
+        interfaces:
+          - target: COMP_PILOTS
+            type: authority_and_oversight
+            data: [flight_authorisations, briefings, checks, standards]
+            medium: verbal_and_document
+            criticality: safety_critical
+          - target: COMP_OPERATIONS_MANAGER
+            type: operational_control
+            data: [flight_dispatch, maintenance_planning]
+            medium: verbal_and_electronic
+            criticality: safety_critical
+          - target: COMP_TRAINING_CAPTAIN
+            type: training_and_development
+            data: [training_schedule, training_materials, training_records]
+            medium: document_and_verbal
+            criticality: safety_critical
+        
+      - id: OPERATIONS_MANAGER
+        name: "Operations Manager"
+        type: human_role
+        count: 1
+        qualifications:
+          - CPL
+          - type_ratings: [C208, GA8, C210]
+          - instructor_rating: false
+          - bush_strip_endorsement: true
+        responsibilities:
+          - operational_standards
+          - flight_dispatch
+          - maintenance_planning
+          - ops_manual_compliance
+        workload_model:
+          normal: 0.60                  # flying AND admin duties
+          peak: 0.90                    # high season (Jun-Oct) — scheduling pressure
+        interface_compression:          # this role doubles as dispatcher and ops controller
+          acts_as: [COMP_OPS_CONTROL]
+          compression_risk: HIGH        # single point of failure for multiple critical functions
+        interfaces:
+          - target: COMP_CHIEF_PILOT
+            type: authority_and_oversight
+            data: [flight_authorisations, standards, training_schedule]
+            medium: verbal_and_document
+            criticality: safety_critical  
+          - target: COMP_SMS_SAFETY_MANAGER
+            type: safety_reporting
+            data: [occurrence_reports, hazard_notifications]
+            medium: document_and_verbal
+            criticality: high
+
+
+      - id: COMP_PILOTS
+        name: "Line Pilots"
+        type: human_role
+        count: 40
+        composition:
+          captains: 30
+          first_officers: 10
+        qualifications:
+          captains:
+            - CPL
+            - minimum_hours: 800
+            - bush_strip_endorsement: required
+            - type_ratings: [C208, GA8,C210]    # varies by individual
+          first_officers:
+            - CPL
+            - minimum_hours: 200
+            - bush_strip_endorsement: required
+            - first_officer_rating: true
+        crew_structure:
+          single_pilot_operations:
+            aircraft: [C208, C210, GA8]
+            frequency: 0.90             # 80% of flights are single pilot
+          multi_crew_operations:
+            aircraft: [C208]
+            frequency: 0.10
+        fatigue_model:
+          max_fdp_single_pilot_h: 11
+          max_fdp_multi_crew_h: 12
+          minimum_rest_h: 11
+          max_sectors_per_day: 10        # bush transfer ops — multiple short sectors
+          max_sectors_per_day_high_risk: 10  # strips requiring full attention
+          roster_pattern: "variable"    # no fixed pattern — demand-driven
+          fatigue_risk_factors:
+            - early_morning_starts: true   # 0500 LT departures common in summer
+            - heat_stress: true            # cockpit temps exceed 40°C on ground
+            - cumulative_sector_fatigue: HIGH  # 6 x 35nm sectors = 6 approaches
+        currency_requirements:
+          recency_sectors: 3            # within 90 days per aircraft type
+          ifr_currency_approaches: 2    # within 180 days
+          bush_strip_recency:
+            note: "No formal BCAA requirement — operator-defined"
+            operator_standard_days: 90
+        workload_model:
+          normal: 0.70
+          peak: 0.92                    # high tourist season — consecutive early starts
+        interfaces:
+          - target: COMP_AIRCRAFT_FLEET
+            type: operational_control
+            criticality: safety_critical
+            data: [preflight_inspection, aircraft_handling, fuel_uplift]
+          - target: COMP_DISPATCH
+            type: bidirectional_coordination
+            data: [flight_plan_acceptance, weather_briefing, pax_manifest, cargo_manifest]
+            medium: verbal_and_electronic
+            criticality: safety_critical
+          - target: COMP_PASSENGERS
+            type: safety_briefing_and_management
+            data: [safety_brief, weight_declaration, baggage_handling]
+            medium: verbal
+            criticality: safety_critical
+          
+          - target: COMP_ATC_MAUN
+            type: atc_service
+            data: [clearances, traffic_info, weather, notams]
+            medium: vhf_radio
+            criticality: safety_critical
+          - target: COMP_AFIS_REMOTE
+            type: aerodrome_information
+            data: [strip_info, traffic, weather_observations]
+            medium: none
+            criticality: high
+            interface_risk: >
+              All remote strips have no AFIS or CTAF monitoring.
+              Pilots must self-announce and self-assess — no external
+              verification of strip state or conflicting traffic.
+          - target: COMP_CONTRACTED_AMO
+            type: defect_reporting
+            data: [tech_log_entries, deferred_defects, mel_items]
+            medium: document_and_verbal
+            criticality: safety_critical
+
+      - id: COMP_DISPATCH
+        name: "Flight Dispatch / Operations Control"
+        type: human_role
+        count: 2                        # small ops team
+        qualifications:
+          - dispatch_training: advanced    # not formally licensed dispatchers
+          - weather_interpretation: formal
+          - strip_knowledge: experiential
+        workload_model:
+          normal: 0.80
+          peak: 0.95
+        interface_compression:
+          note: >
+            At peak times or when understaffed, the Operations Manager absorbs
+            dispatch duties. A single dispatcher may simultaneously manage
+            15+ airborne aircraft with no automation support.
+          compression_risk: HIGH
+        interfaces:
+          - target: COMP_PILOTS
+            type: bidirectional_coordination
+            criticality: safety_critical
+            data: [flight_plan, weather_brief, notams, pax_manifest, cargo_manifest, fuel_plan]
+            medium: verbal_and_vhf
+          - target: COMP_LODGE_LIAISONS
+            type: coordination
+            data: [strip_conditions, schedule_changes, weather_changes]
+            medium: vhf_radio_and_whatsapp
+            criticality: high
+            interface_risk: >
+              WhatsApp and informal channels used operationally.
+              No formal record of strip condition updates.
+              Lodge-reported passenger weights not exists.
+          - target: COMP_CHIEF_PILOT
+            type: escalation
+            data: [go_nogo_decisions, weather_holds, schedule_disruptions]
+            medium: verbal
+            criticality: safety_critical
+          - target: COMP_ATC_MAUN
+            type: flight_plan_submission
+            data: [ifr_vpfr_flight_plans]
+            medium: electronic_and_phone
+            criticality: high
+
+      - id: COMP_PASSENGERS
+        name: "Passengers"
+        type: external_human
+        count_per_flight_range: [1, 11]
+        characteristics:
+          - tourists_and_safari_guests: 0.90
+          - cargo_accompanied: 0.05
+          - employee_or_contractor: 0.05
+        interface_risks:
+          weight_declaration: >
+            Standard weights for all passengers. On a 11-pax C208 this can
+            represent a 70kg+ error — directly impacts W&B and performance.
+            On a 6-pax GA8 this can
+            represent a 30kg+ error — directly impacts W&B and performance. Male = 86kg, Female = 70kg, Baggage = 20kg
+          boarding_and_loading: >
+            No jetway or formal boarding process. Pilots often load baggage
+            themselves. Asymmetric or unsecured loads possible.
+          safety_brief_comprehension: >
+            Passengers may not speak English. Brief is verbal with a written card available in all aircraft types.
+            
+        interfaces:
+          - target: COMP_PILOTS
+            type: passive_safety_subject
+            criticality: safety_critical
+
+      - id: COMP_LODGE_LIAISONS
+        name: "Safari Lodge Ground Liaisons"
+        type: external_human
+        count: 30                       # one or more per strip location
+        qualifications:
+          - no_aviation_training: true
+          - strip_familiarity: experiential_only
+        responsibilities:
+          - passenger_marshalling
+          - baggage_handling
+          - strip_inspection_informal     # wildlife clearance, surface check
+          - eta_relay
+        interface_risks:
+          strip_condition_reporting: >
+            Liaisons assess strip conditions visually with no formal training.
+            Standing water, soft patches, animal burrows, and game may be
+            missed or not reported. Reports often relayed via WhatsApp.
+          weight_and_balance_data: >
+            Standard weights for all passengers. Male = 86kg, Female = 70kg, Baggage = 20kg
+          schedule_pressure_transmission: >
+            Lodge management pressure for on-time performance can be
+            transmitted to pilots via liaisons. Implicit pressure to depart
+            despite weather, fatigue, or technical issues.
+        interfaces:
+          - target: COMP_PILOTS
+            type: ground_coordination
+            medium: vhf_radio_and_whatsapp
+            criticality: high
+          - target: COMP_DISPATCH
+            type: schedule_coordination
+            medium: vhf_radio
+            criticality: high
+
+  # ---------------------------------------------------------------------------
+  - id: DEPT_SAFETY
+    name: "Safety & Compliance"
+    components:
+
+      - id: COMP_SMS_SAFETY_MANAGER
+        name: "Safety Manager"
+        type: human_role
+        count: 1
+        qualifications:
+          - sms_training: ICAO_Doc_9859
+          - aviation_background: required
+          - investigation_training: preferred
+        responsibilities:
+          - sms_administration
+          - hazard_identification_and_risk_management
+          - occurrence_investigation
+          - safety_promotion
+          - bcaa_reporting_compliance
+          - hirm_register_maintenance
+        workload_model:
+          normal: 0.70
+          peak: 0.85
+        interface_compression:
+          note: >
+            In a small operator, the Safety Manager role may be held
+            part-time or combined with another operational role.
+            This creates a conflict of interest and reduces safety oversight
+            independence during high-pressure periods.
+          compression_risk: MEDIUM
+        interfaces:
+          - target: COMP_CHIEF_PILOT
+            type: safety_oversight
+            data: [occurrence_reports, risk_assessments, safety_alerts]
+            medium: document_and_verbal
+            criticality: high
+          - target: COMP_PILOTS
+            type: safety_promotion
+            data: [safety_bulletins, investigation_outcomes, hazard_alerts]
+            medium: document_and_briefing
+            criticality: medium
+          - target: COMP_CONTRACTED_AMO
+            type: safety_coordination
+            data: [maintenance_occurrence_reports, airworthiness_concerns]
+            medium: document_and_verbal
+            criticality: high
+          - target: COMP_BCAA
+            type: regulatory_reporting
+            data: [mandatory_occurrence_reports, safety_data]
+            medium: electronic_and_document
+            criticality: safety_critical
+
+  # ---------------------------------------------------------------------------
+  - id: DEPT_MAINTENANCE
+    name: "Continuing Airworthiness (Contracted)"
+    components:
+
+      - id: COMP_CAMO
+        name: "Continuing Airworthiness Management Organisation"
+        type: organisational_function
+        model: in_house_camo_contracted_maintainer
+        responsibilities:
+          - scheduled_and_unscheduled_maintenance
+          - airworthiness_monitoring
+          - maintenance_scheduling
+          - tech_log_management
+          - mel_administration
+          - ad_and_sb_compliance_tracking
+          - permit_to_fly
+        workload_model:
+          normal: 0.80
+          peak: 0.95
+        interface_compression:
+          note: >
+            CAMO function may be performed by a single Continuing
+            Airworthiness Manager, often also the accountable manager
+            for maintenance. Single point of failure.
+          compression_risk: HIGH
+        interfaces:
+          - target: COMP_CONTRACTED_AMO
+            type: maintenance_tasking
+            data: [work_orders, airworthiness_directives, scheduled_maintenance, defect_rectification]
+            medium: document_and_verbal
+            criticality: safety_critical
+          - target: COMP_PILOTS
+            type: airworthiness_information
+            data: [mel_status, deferred_defects, aircraft_release_to_service]
+            medium: tech_log_and_verbal
+            criticality: safety_critical
+          - target: COMP_AIRCRAFT_FLEET
+            type: airworthiness_control
+            criticality: safety_critical
+
+      - id: COMP_CONTRACTED_AMO
+        name: "Contracted Aircraft Maintenance Organisation"
+        type: external_organisation
+        location: "Maun"
+        distance_from_ops_base_km: [0]  # Maun or Gaborone AMO
+        qualifications:
+          - bcaa_approved_amo: true
+          - type_approvals: [C208, C210, GA8]
+        shift_model: "day_shift_only"
+        after_hours_capability:
+          aog_response: limited
+          max_response_time_h: 4        # AOG at remote strip — significant delay
+        interface_risks:
+          geographic_separation: >
+            AOG at Maun or remote strip requires
+            ferry flight or road transport of parts and engineers.
+            Mean time to rectify an AOG may exceed 24 hours.
+          communication_of_deferred_defects: >
+            Deferred defects and MEL items may not be communicated
+            clearly to pilots during aircraft handover. Tech log gaps
+            are a documented risk in contracted maintenance models.
+          scheduling_pressure_on_maintainers: >
+            Commercial pressure to return aircraft to service quickly
+            can result in incomplete inspections or premature release.
+        interfaces:
+          - target: COMP_CAMO
+            type: maintenance_reporting
+            data: [work_order_completion, defect_findings, parts_status, release_to_service]
+            medium: document_and_verbal
+            criticality: safety_critical
+          - target: COMP_AIRCRAFT_FLEET
+            type: physical_maintenance
+            criticality: safety_critical
+          - target: COMP_PILOTS
+            type: aircraft_handover
+            data: [release_to_service, known_defects, mel_items]
+            medium: tech_log_and_verbal
+            criticality: safety_critical
+
+      - id: COMP_AIRCRAFT_FLEET
+        name: "Aircraft Fleet (Physical Asset)"
+        type: asset_group
+        fleet_ids: [AC_C208, AC_C210, AC_GA8]
+        total_aircraft: 20
+        shared_risk_factors:
+          hot_and_high_performance_degradation: >
+            Maun elevation 3078ft AMSL. Summer temperatures exceed 38°C.
+            Density altitude regularly 5500-6500ft. All aircraft performance
+            figures must be corrected. Single-engine aircraft have no margin.
+          dust_and_contamination: >
+            Kalahari dust ingestion degrades engine components, pitot-static
+            systems, and avionics cooling. Between-sector inspection limited.
+          short_unimproved_runways: >
+            Many strips are 800-1000m grass/sand/gravel. Incorrect W&B,
+            performance miscalculation, or contaminated surface can result
+            in runway excursion.
+          wildlife_strike_exposure: MEDIUM
+          limited_between_sector_inspection: >
+            Multiple short sectors per day with no maintenance between.
+            Defects may develop mid-day and not be detected until EOD.
+          short_sectors: >
+            Short sectors require aircraft to fly low which exposes them
+            to bird strikes. There is high bird conecnetration in the 
+            Okavango Delta.
+            bird_strike_exposure: HIGH
+          fuel_contamination: >
+            Water contamination of fuel can cause engine failure during the 
+            rain season.
+            rain_season_fuel_contamination: MEDIUM
+
+  # ---------------------------------------------------------------------------
+  - id: DEPT_EXTERNAL_ATC
+    name: "Air Traffic Services (External)"
+    components:
+
+      - id: COMP_ATC_MAUN
+        name: "Maun ATC / AFIS"
+        type: external_service
+        icao_code: FBMN
+        service_type: "AFIS / TWR"     # limited ATC — mostly AFIS
+        hours_of_operation: "0600-1800 LT (approx)"
+        after_hours: none
+        radar_coverage: false          # no radar — procedural separation only
+        interface_risks:
+          no_radar_separation: >
+            All separation is procedural. Conflicts between VFR traffic
+            and IFR departures rely entirely on pilot position reports.
+          limited_hours: >
+            Early morning and late evening operations occur outside AFIS
+            hours. Pilots self-announce on CTAF with no oversight.
+          vhf_coverage_gaps: >
+            VHF line-of-sight at low level in the Okavango area may be
+            degraded. Communication failures during bush strip approaches
+            are not uncommon.
+          traffic_congestion: >
+            Traffic congestion at Maun International Airport can cause a midair collision.
+            traffic_congestion: CRITICAL
+        interfaces:
+          - target: COMP_PILOTS
+            type: atc_service
+            data: [departure_clearance, traffic_info, weather, notams, traffic_advisories]
+            medium: vhf_radio
+            criticality: safety_critical
+
+      - id: COMP_AFIS_REMOTE
+        name: "Remote Strip AFIS / CTAF (self-announce)"
+        type: external_service
+        coverage: "Savuti, Linyanti, Xigera, Jao, Vumbura, DumaTau and other concession strips"
+        service_type: "CTAF self-announce only — no ATC or AFIS"
+        interface_risks:
+          no_active_traffic_management: >
+            Pilots rely entirely on self-announced position reports.
+            Non-radio traffic (helicopters, microlights) may not announce.
+            Multiple operators use same strips — coordination informal.
+          strip_condition_unknown: >
+            No formal ATIS or strip condition reporting. Pilots must
+            obtain information from lodge liaisons or previous crews.
+          traffic_congestion: >
+            Traffic congestion at remote strips can cause a midair collision.
+            traffic_congestion: CRITICAL
+        interfaces:
+          - target: COMP_PILOTS
+            type: information_only
+            medium: vhf_radio_ctaf
+            criticality: high
+
+      - id: COMP_BCAA
+        name: "Botswana Civil Aviation Authority"
+        type: external_regulatory
+        interface_risks:
+          regulatory_oversight_capacity: >
+            BCAA oversight of small operators may be less frequent than
+            larger carriers. Gaps in surveillance can allow non-compliances
+            to persist undetected.
+        interfaces:
+          - target: COMP_SMS_SAFETY_MANAGER
+            type: regulatory_oversight
+            data: [audits, mandatory_reports, directives]
+            medium: document_and_inspection
+            criticality: safety_critical
+
+
+# =============================================================================
+# AERODROMES & OPERATING ENVIRONMENT
+# =============================================================================
+
+aerodromes:
+
+  - id: ADROME_FBMN
+    name: "Maun International Airport"
+    icao: FBMN
+    type: international_aerodrome
+    role: main_base
+    elevation_ft: 3078
+    runways:
+      - designator: "08/26"
+        length_m: 3000
+        width_m: 45
+        surface: asphalt
+        ils: false
+        vor_approach: true
+        rnav_approach: true
+    atc_service: AFIS_and_TWR
+    atc_hours: "0600-1800 LT approx"
+    fuel_availability: avgas_and_jeta1
+    handling: basic
+    special_hazards:
+      - wildlife_on_aerodrome: HIGH     # elephant, cattle, warthog
+      - dust: LOW
+      - afternoon_thunderstorms_oct_to_mar: HIGH
+      - high_density_altitude_summer: LOW
+      - bird_conecntration: HIGH
+      - traffic_congestion: MEDIUM
+
+  - id: ADROME_FBKE
+    name: "Kasane Airport"
+    icao: FBKE
+    type: domestic_aerodrome
+    role: northern_gateway
+    elevation_ft: 3289
+    runways:
+      - designator: "08/26"
+        length_m: 3000
+        width_m: 45
+        surface: asphalt
+        ils: false
+        vor_approach: false
+        rnav_approach: true
+    atc_service: AFIS
+    atc_hours: "0700-1700 LT approx"
+    fuel_availability: jeta1_only       # avgas may not always be available
+    handling: basic
+    special_hazards:
+      - elephant_on_airside: LOW      # Chobe National Park boundary
+      - limited_atc_hours: MEDIUM
+      - high_density_altitude_summer: LOW
+      - single_runway_no_alternate_instrument_approach: HIGH
+      - afternoon_thunderstorms_oct_to_mar: HIGH
+      - bird_conecntration: HIGH
+      - traffic_congestion: MEDIUM
+
+  - id: ADROME_SAVUTI
+    name: "Savuti Airstrip"
+    icao: FBSV
+    type: bush_strip
+    role: remote_destination
+    elevation_ft: 3150
+    runways:
+      - designator: "04/22"
+        length_m: 1000
+        width_m: 20
+        surface: compacted_calcrete
+        ils: false
+        vor_approach: false
+        rnav_approach: false
+    atc_service: none
+    ctaf_freq: "125.5 MHz"
+    fuel_availability: none             # no fuel — range-critical planning
+    handling: lodge_liaison_only
+    special_hazards:
+      - wildlife_on_strip: CRITICAL     # lion, elephant, hyena documented
+      - no_lighting: CRITICAL           # daylight operations only
+      - no_instrument_approach: CRITICAL
+      - soft_surface_after_rain: MEDIUM
+      - standing_water_after_rain: MEDIUM
+      - no_atc_oversight: HIGH
+      - one_way_strip_due_terrain: MEDIUM
+      - runway_construction_in_progress: HIGH  #runway construction is often not notamed
+
+  - id: ADROME_LINYANTI
+    name: "Selinda Airstrip"
+    icao: null
+    type: private_bush_strip
+    role: remote_destination
+    elevation_ft: 3100
+    runways:
+      - designator: "compacted_calcrete variable"
+        length_m: 1000
+        width_m: 20
+        surface: compacted_calcrete
+        ils: false
+        vor_approach: false
+        rnav_approach: false
+    atc_service: none
+    ctaf_freq: "125.5 MHz"
+    fuel_availability: none
+    handling: lodge_liaison_only
+    special_hazards:
+      - wildlife_on_strip: CRITICAL
+      - flooding_in_wet_season: LOW
+      - no_lighting: CRITICAL
+      - no_instrument_approach: CRITICAL
+      - strip_condition_unreported: MEDIUM
+
+  - id: ADROME_OKAVANGO_DELTA
+    name: "Okavango Delta Strips (Xigera / Chiefs Island / Mombo)"
+    icao: null
+    type: private_bush_strip_group
+    role: remote_destination
+    elevation_ft: 3000
+    runways:
+      - designator: "variable"
+        length_m_range: [600, 1000]
+        width_m: 18
+        surface: compacted_calcrete
+        ils: false
+        vor_approach: false
+        rnav_approach: false
+    atc_service: none
+    ctaf_freq: "125.5 MHz"
+    fuel_availability: none
+    handling: lodge_liaison_only
+    special_hazards:
+      - wildlife_on_strip: CRITICAL
+      - seasonal_flooding: CRITICAL     # strips can be waterlogged Nov-Apr
+      - no_lighting: CRITICAL
+      - no_instrument_approach: CRITICAL
+      - vhf_coverage_degraded: MEDIUM   # low-lying delta — terrain masking
+
+  - id: ADROME_CONCESSION_STRIPS
+    name: "Northern Concession Strips (Jao / Vumbura / DumaTau)"
+    icao: null
+    type: private_bush_strip_group
+    role: remote_destination
+    elevation_ft: 3050
+    runways:
+      - designator: "compacted_calcrete variable"
+        length_m_range: [1000]
+        width_m: 18
+        surface: compacted_calcrete
+        ils: false
+        vor_approach: false
+        rnav_approach: false
+    atc_service: none
+    ctaf_freq: "125.5 MHz"
+    fuel_availability: none
+    handling: lodge_liaison_only
+    special_hazards:
+      - wildlife_on_strip: CRITICAL
+      - no_lighting: CRITICAL
+      - no_instrument_approach: CRITICAL
+      - sand_surface_degradation: HIGH
+     
+
+
+# =============================================================================
+# ENVIRONMENTAL CONDITIONS
+# =============================================================================
+
+environment:
+  location: "Northern Botswana — Okavango Delta, Chobe, Linyanti"
+  climate_zone: "semi-arid subtropical savanna"
+
+  seasons:
+    - id: ENV_WET_SEASON
+      name: "Wet Season"
+      months: [11, 12, 1, 2, 3, 4]
+      hazards:
+        - id: ENV_THUNDERSTORM
+          type: thunderstorm
+          daily_probability: 0.55
+          onset_pattern: "afternoon build-up 1300-1600 LT — rapid development"
+          severity_range: [moderate, severe]
+          risk: >
+            Convective activity develops faster than weather product update
+            cycles. Pilots on multi-sector days may depart into deteriorating
+            conditions. No onboard weather radar on C210 and GA8. The C208 is 
+            equiped with a weather radar.
+        - id: ENV_STRIP_FLOODING
+          type: surface_contamination
+          probability: 0.40
+          risk: "Grass and sand strips waterlogged — performance severely degraded"
+        - id: ENV_REDUCED_VISIBILITY_RAIN
+          type: visibility
+          probability: 0.35
+          min_visibility_m: 800
+        - id: ENV_STRONG_CROSS_WIND
+          type: performance_degradation
+          probability: 0.30
+          risk: "Strong crosswind can cause runway excursion"
+
+    - id: ENV_DRY_SEASON
+      name: "Dry Season / High Tourist Season"
+      months: [5, 6, 7, 8, 9, 10]
+      hazards:
+        - id: ENV_DUST_HAZE
+          type: visibility
+          daily_probability: 0.60
+          min_visibility_m: 3000
+          risk: "Dust reduces contrast for visual approaches to grass strips"
+        - id: ENV_WILDLIFE_CONCENTRATION
+          type: wildlife
+          probability: 0.50
+          risk: >
+            Dry season concentrates game near waterholes adjacent to strips.
+            Higher probability of wildlife on runway. Elephant and buffalo
+            can damage aircraft if struck.
+        - id: ENV_HIGH_DENSITY_ALTITUDE
+          type: performance_degradation
+          daily_probability: 0.80
+          peak_density_alt_ft: 7000
+          risk: >
+            Summer temperatures at Maun (3078ft AMSL) produce density
+            altitudes of 5500-6500ft. All performance calculations must
+            account for this. Particularly critical for single-engine
+            aircraft on short strips.
+
+  persistent_hazards:
+    - id: ENV_NO_NIGHT_OPS
+      type: operational_constraint
+      description: >
+        Remote strip operations are day-VFR only. No lighting at bush strips.
+        Schedule pressure at end of day can create pressure to continue
+        beyond legal day-VFR limits. Pilots have been known to push
+        last-light departures.
+      risk_level: HIGH
+
+    - id: ENV_NO_IFR_OPS
+      type: operational_constraint
+      description: >
+        IFR operations are not permitted at remote strips.
+      risk_level: HIGH
+
+    - id: ENV_NO_RESCUE_INFRASTRUCTURE
+      type: emergency_response
+      description: >
+        Remote strips have no crash, fire, and rescue (CFR) capability.
+        Emergency services from Maun take 30-90 minutes minimum by air.
+        Road access may not exist. Self-rescue capability of crew and
+        passengers is a survival factor.
+      risk_level: HIGH
+
+    - id: ENV_CONGESTED_AIRSPACE
+      type: airspace_congestion
+      description: >
+        The airspace between Maun and remote strips is congested.
+        Traffic is often unregulated and uncoordinated.
+      risk_level: MEDIUM
+
+
+# =============================================================================
+# SAFETY BARRIERS
+# =============================================================================
+
+barriers:
+
+  # ── Technical Barriers ─────────────────────────────────────────────────────
+  - id: BARRIER_ELT
+    name: "Emergency Locator Transmitter (ELT)"
+    type: technical
+    layer: recovery
+    effectiveness: 0.82
+    degradation_factors:
+      - crash_force_activation_failure: 0.12
+      - battery_expiry_undetected: 0.06
+      - terrain_masking_signal: 0.15
+
+  - id: BARRIER_GPWS
+    name: "Ground Proximity Warning System (GPWS)"
+    type: technical
+    layer: prevention
+    aircraft_fitted: [AC_C208]         # GA8 and C210 does not have GPWS
+    effectiveness: 0.88
+    degradation_factors:
+      - low_level_manoeuvring_below_gpws_floor: 0.18   # bush strip approaches
+      - terrain_database_gap_for_unlisted_strips: 0.10
+
+  - id: BARRIER_STALL_WARNING
+    name: "Stall Warning System"
+    type: technical
+    layer: prevention
+    aircraft_fitted: [AC_C208,AC_C210, AC_GA8]
+    effectiveness: 0.85
+    degradation_factors:
+      - high_workload_masking: 0.15
+      - system_failure_undetected: 0.05
+
+  - id: BARRIER_MEL
+    name: "Minimum Equipment List"
+    type: procedural_technical
+    layer: prevention
+    aircraft_applicable: [AC_C208, AC_PC12]
+    effectiveness: 0.72
+    degradation_factors:
+      - mel_not_applicable_to_fleet: [AC_C210, AC_BE55]
+      - deferred_defect_communication_gap: 0.20
+      - pressure_to_defer_inappropriately: 0.15
+
+  # ── Procedural Barriers ────────────────────────────────────────────────────
+  - id: BARRIER_PREFLIGHT_INSPECTION
+    name: "Pilot Preflight Inspection"
+    type: procedural
+    layer: prevention
+    effectiveness: 0.78
+    degradation_factors:
+      - time_pressure_multi_sector: 0.20
+      - fatigue_at_early_start: 0.18
+      - between_sector_inspection_omitted: 0.10
+
+  - id: BARRIER_PERFORMANCE_CALCULATION
+    name: "Takeoff and Landing Performance Calculation"
+    type: procedural
+    layer: prevention
+    effectiveness: 0.75
+    degradation_factors:
+      - density_altitude_underestimation: 0.22
+      - inaccurate_weight_and_balance_data: 0.28   # passenger weight under-declaration
+      - informal_performance_assessment: 0.20      # "experience" vs calculation
+
+  - id: BARRIER_WEATHER_MINIMA
+    name: "Weather Minima Assessment and Go/No-Go"
+    type: procedural
+    layer: prevention
+    effectiveness: 0.70
+    degradation_factors:
+      - commercial_pressure_from_lodges: 0.25
+      - no_onboard_weather_radar_c210_and_GA8: 0.20
+      - deteriorating_enroute_conditions: 0.18
+      - pilot_self_pressure_schedule: 0.15
+      - pilot_hazardous_attitudes: 0.30
+      - pilot_complacency: 0.20
+
+  - id: BARRIER_WEIGHT_AND_BALANCE
+    name: "Weight and Balance Calculation"
+    type: procedural
+    layer: prevention
+    effectiveness: 0.68
+    degradation_factors:
+      - passenger_weight_under_declaration: 0.30         #standard weights are used for male and femal passengers
+   
+
+  - id: BARRIER_FUEL_PLANNING
+    name: "Fuel Planning and Management"
+    type: procedural
+    layer: prevention
+    effectiveness: 0.80
+    degradation_factors:
+      - no_fuel_at_remote_strips: 0.02
+      - multi_sector_accumulation_error: 0.15
+      - fuel_tank_selection_error_c210: 0.20
+
+  - id: BARRIER_FDP_MONITORING
+    name: "Flight Duty Period Monitoring"
+    type: procedural_organisational
+    layer: prevention
+    effectiveness: 0.65
+    degradation_factors:
+      - demand_driven_roster_no_fixed_pattern: 0.30
+      - self_reporting_of_fatigue_cultural: 0.25
+      - chief_pilot_scheduling_pressure: 0.20
+
+  # ── Organisational Barriers ────────────────────────────────────────────────
+  - id: BARRIER_SMS
+    name: "Safety Management System"
+    type: organisational
+    layer: systemic
+    effectiveness: 0.70
+    degradation_factors:
+      - safety_manager_role_compression: 0.20
+      - underreporting_just_culture_immaturity: 0.25
+      - corrective_action_follow_through: 0.20
+
+  - id: BARRIER_STRIP_AUTHORISATION
+    name: "Strip and Route Authorisation (Chief Pilot)"
+    type: organisational
+    layer: prevention
+    effectiveness: 0.72
+    degradation_factors:
+      - informal_authorisation_process: 0.25
+      - chief_pilot_unavailable: 0.20
+      - new_pilot_unfamiliar_strip: 0.28
+
+  - id: BARRIER_RECURRENT_TRAINING
+    name: "Recurrent Training and Checking"
+    type: organisational
+    layer: prevention
+    effectiveness: 0.78
+    degradation_factors:
+      - bush_strip_recency_no_formal_requirement: 0.22
+      - crm_training_frequency: 0.18
+      - simulator_not_available_for_all_types: 0.25
+      - human_factors_training_not_formalised: 0.20
+      - inexperienced_training_manager: 0.15
+      - training_documentation_not_up_to_date: 0.10
+      - trainign_database_not_updated: 0.05
+      - training_and_procedures_not_standardized: 0.10
+
+  - id: BARRIER_LODGE_COORDINATION_PROTOCOL
+    name: "Lodge Ground Liaison Protocol"
+    type: organisational
+    layer: prevention
+    effectiveness: 0.52                 # low — informal, unregulated
+    degradation_factors:
+      - no_aviation_training_for_liaisons: 0.40
+      - whatsapp_as_operational_channel: 0.30
+      - schedule_pressure_from_lodge_management: 0.35
+
+  - id: BARRIER_CONTRACTED_AMO_OVERSIGHT
+    name: "CAMO Oversight of Contracted AMO"
+    type: organisational
+    layer: prevention
+    effectiveness: 0.68
+    degradation_factors:
+      - geographic_separation_aog_response: 0.30
+      - deferred_defect_communication: 0.25
+      - commercial_pressure_on_release: 0.20
+      - maintenance_procedures_not_followed: 0.05
+      - dual_check_not_performed: 0.20
+
+
+# =============================================================================
+# PROCEDURES
+# =============================================================================
+
+procedures:
+
+  - id: PROC_STRIP_AUTH
+    name: "Bush Strip Authorisation"
+    owner: COMP_CHIEF_PILOT
+    applies_to: all_pilots
+    risk_if_absent: CRITICAL
+    interface_dependencies: [COMP_CHIEF_PILOT, COMP_PILOTS, COMP_DISPATCH]
+    known_weaknesses:
+      - informal_process_no_documented_currency_check
+      - unfamiliar_strips_added_ad_hoc
+
+  - id: PROC_PREFLIGHT
+    name: "Preflight Inspection"
+    owner: COMP_PILOTS
+    applies_to: all_aircraft
+    risk_if_degraded: HIGH
+    interface_dependencies: [COMP_PILOTS, COMP_CONTRACTED_AMO]
+    known_weaknesses:
+      - between_sector_inspection_not_formalised
+      - fatigue_and_time_pressure_degradation
+      - human_factors_hazardous_attitudes: 0.10
+
+  - id: PROC_WEIGHT_BALANCE
+    name: "Weight and Balance — Pre-departure"
+    owner: COMP_PILOTS
+    applies_to: all_aircraft
+    risk_if_degraded: CRITICAL
+    interface_dependencies: [COMP_PILOTS, COMP_DISPATCH, COMP_LODGE_LIAISONS, COMP_PASSENGERS]
+    known_weaknesses:
+      - no_certified_scales_at_remote_strips
+      - passenger_self_declaration_systemic_error
+      - error_in_weight_and_balance_calculation: 0.10
+
+  - id: PROC_PERFORMANCE_CALC
+    name: "Takeoff / Landing Performance Calculation"
+    owner: COMP_PILOTS
+    applies_to: all_aircraft
+    risk_if_degraded: CRITICAL
+    interface_dependencies: [COMP_PILOTS, COMP_DISPATCH]
+    known_weaknesses:
+      - density_altitude_informal_assessment
+      - strip_surface_condition_unverified
+      - error_in_performance_calculation: 0.10
+      - human_factors_hazardous_attitudes: 0.10
+
+  - id: PROC_FUEL_MANAGEMENT
+    name: "Fuel Planning — Multi-sector"
+    owner: COMP_PILOTS
+    applies_to: [AC_C208, AC_C210, AC_GA8]
+    risk_if_degraded: HIGH
+    interface_dependencies: [COMP_PILOTS, COMP_DISPATCH]
+    known_weaknesses:
+      - no_fuel_at_remote_destinations
+      - tank_selection_procedure_c210
+      - error_in_fuel_planning: 0.10
+      - human_factors_hazardous_attitudes: 0.10
+      - fuel_quantity_not_verified: 0.10
+
+
+  - id: PROC_WEATHER_ASSESSMENT
+    name: "Weather Assessment and Go/No-Go"
+    owner: COMP_PILOTS
+    approver: COMP_DISPATCH
+    escalation: COMP_CHIEF_PILOT
+    risk_if_degraded: HIGH
+    interface_dependencies: [COMP_PILOTS, COMP_DISPATCH, COMP_CHIEF_PILOT, COMP_ATC_MAUN]
+    known_weaknesses:
+      - no_enroute_weather_updates_for_remote_strips
+      - commercial_pressure_to_depart
+      - human_factors_hazardous_attitudes: 0.10
+      - weather_assessment_not_formalised: 0.10
+      - weather_assessment_not_done_for_destination: 0.10
+
+  - id: PROC_TECH_LOG
+    name: "Technical Log Management and Defect Reporting"
+    owner: COMP_CAMO
+    interface_dependencies: [COMP_PILOTS, COMP_CAMO, COMP_CONTRACTED_AMO]
+    risk_if_degraded: HIGH
+    known_weaknesses:
+      - handover_between_pilots_and_amo_informal
+      - deferred_defect_visibility_to_crew
+      - unserviceable_items_not_reported: 0.10
+
+  - id: PROC_EMERGENCY
+    name: "Emergency and Abnormal Procedures"
+    owner: COMP_CHIEF_PILOT
+    applies_to: all_pilots
+    risk_if_degraded: CRITICAL
+    interface_dependencies: [COMP_PILOTS, COMP_ATC_MAUN, COMP_SMS_SAFETY_MANAGER]
+    known_weaknesses:
+      - no_cfr_at_remote_strips
+      - communication_failure_enroute
+      - single_pilot_incapacitation_no_procedure
+
+
+# =============================================================================
+# INTERFACE COMPRESSION MAP
+# Defines where one person holds multiple safety-critical roles simultaneously
+# =============================================================================
+
+interface_compression:
+  description: >
+    Interface compression occurs when a single individual holds multiple
+    safety-critical roles. In a small bush charter operation, this is
+    systemic. When that individual is absent, fatigued, or overwhelmed,
+    multiple safety functions fail simultaneously — qualitatively different
+    from a large airline where each role has dedicated personnel.
+
+  compressed_nodes:
+    - id: COMPRESS_01
+      personnel: "Chief Pilot"
+      roles_held: [flight_operations_manager, dispatcher, ops_controller, check_pilot]
+      simultaneous_failure_risk: CRITICAL
+      scenario_note: >
+        If Chief Pilot is flying a demanding safari transfer while also
+        acting as dispatcher for 4 other aircraft, oversight quality of
+        both functions is severely degraded.
+
+    - id: COMPRESS_02
+      personnel: "Safety Manager"
+      roles_held: [safety_manager, compliance_officer, possibly_operations_role]
+      simultaneous_failure_risk: HIGH
+      scenario_note: >
+        Safety Manager conducting operational duties during peak season
+        creates independence conflict — occurrence reporting and risk
+        assessment may be delayed or suppressed.
+
+    - id: COMPRESS_03
+      personnel: "Pilot in Command"
+      roles_held: [pilot, load_controller, dispatcher_field, passenger_handler, fuel_supervisor]
+      simultaneous_failure_risk: HIGH
+      scenario_note: >
+        At a remote strip with no AMO, no AFIS, and no handling agent,
+        the PIC is simultaneously managing all ground functions. Mental
+        workload before departure is at or above safe limits.
+
+
+# =============================================================================
+# SCENARIO ENGINE DIRECTIVES
+# Instructions for the AI scenario generation engine
+# =============================================================================
+
+scenario_engine:
+  version: "1.0"
+  target_scenario_count: 5000
+  risk_framework: "ICAO_Doc_9859"
+  output_format: "SMS_DB_JSON_v1"
+
+  perturbation_axes:
+    # The engine varies these dimensions to generate scenario diversity
+    - axis: fatigue
+      variables: [fdp_duration, sectors_completed, rest_before_duty, time_of_day]
+    - axis: weather
+      variables: [visibility, thunderstorm_proximity, crosswind, density_altitude, cloud_ceiling]
+    - axis: aircraft_technical
+      variables: [engine_health, avionics_state, deferred_defects, mel_status]
+    - axis: weight_and_balance
+      variables: [passenger_weight_error, cargo_distribution, fuel_state]
+    - axis: strip_condition
+      variables: [surface_state, wildlife_present, strip_length_usable, lighting, strip_wet, strip_soft]
+    - axis: interface_quality
+      variables: [lodge_brief_accuracy, dispatch_info_completeness, atc_coverage]
+    - axis: crew_experience
+      variables: [hours_on_type, strip_familiarity, recency, crm_quality]
+    - axis: organisational_pressure
+      variables: [schedule_pressure, commercial_pressure, chief_pilot_availability]
+    - axis: maintenance_state
+      variables: [latent_defect, aog_scenario, deferred_defect_knowledge]
+
+  high_priority_scenario_clusters:
+    - id: CLUSTER_LOC_TAKEOFF
+      name: "Loss of Control — Take-off / Departure"
+      trigger_conditions:
+        - high_density_altitude AND short_strip AND weight_at_or_above_max
+        - engine_failure_single_engine_on_takeoff_roll
+        - crosswind_exceeding_demonstrated_component
+      aircraft_focus: [AC_C208, AC_C210, AC_GA8]
+      regulatory_reference: "ICAO Annex 13 / LOC-I taxonomy"
+
+    - id: CLUSTER_CFIT
+      name: "Controlled Flight Into Terrain — Approach"
+      trigger_conditions:
+        - visual_approach_in_marginal_vmc
+        - no_gpws_fitted AND low_level_manoeuvring
+        - pilot_unfamiliar_with_strip_topography
+        - late_afternoon_sun_angle_into_cockpit
+      aircraft_focus: [AC_C208, AC_C210, AC_GA8]
+      regulatory_reference: "ICAO Annex 13 / CFIT taxonomy"
+
+    - id: CLUSTER_FUEL_EXHAUSTION
+      name: "Fuel Exhaustion / Starvation — Multi-sector"
+      trigger_conditions:
+        - fuel_planning_error_multi_sector
+        - diversion_required_unexpected_weather
+        - tank_selection_error_c210
+        - no_fuel_at_destination
+      aircraft_focus: [AC_C210, AC_C208, AC_GA8]
+      regulatory_reference: "ICAO Annex 6 fuel requirements"
+
+    - id: CLUSTER_WILDLIFE_STRIKE
+      name: "Wildlife Strike — Take-off or Landing Roll"
+      trigger_conditions:
+        - wildlife_on_strip_not_reported_by_liaison
+        - aircraft_not_joining_overhead
+        - late_afternoon_low_sun_angle_reducing_contrast
+        - aircraft_at_speed_no_abort_possible
+      aircraft_focus: [AC_C208, AC_C210, AC_GA8]
+      regulatory_reference: "ICAO wildlife strike reporting"
+
+    - id: CLUSTER_WEIGHT_BALANCE
+      name: "Overloading / CG Exceedance"
+      trigger_conditions:
+        - passenger_weight_under_declaration_compound
+        - cargo_added_at_remote_strip_unweighed
+        - cg_aft_of_limit_undetected
+        - error_in_weight_and_balance_calculation
+      aircraft_focus: [AC_C208, AC_C210, AC_GA8]
+      regulatory_reference: "ICAO Annex 6 mass and balance"
+
+    - id: CLUSTER_INTERFACE_COMPRESSION
+      name: "Multi-function Role Failure — Chief Pilot Overload"
+      trigger_conditions:
+        - chief_pilot_airborne_while_acting_as_dispatcher
+        - four_plus_aircraft_airborne_simultaneously
+        - schedule_disruption_requiring_real_time_replanning
+      aircraft_focus: all
+      regulatory_reference: "ICAO Doc 9859 organisational factors"
+
+    - id: CLUSTER_MAINTENANCE_DEFECT
+      name: "Undetected Technical Defect — Contracted AMO Gap"
+      trigger_conditions:
+        - deferred_defect_not_communicated_to_crew
+        - aog_at_remote_strip_extended_downtime
+        - between_sector_defect_develops_undetected
+        - maintenance_procedures_not_followed
+        - dual_check_not_performed
+        - maintenance_procedures_not_standardized
+        - maintenance_documentation_not_up_to_date
+        - maintenance_database_not_updated
+        - maintenance_and_procedures_not_standardized
+        - maintenance_and_procedures_not_up_to_date
+        - maintenance_and_procedures_not_updated
+      aircraft_focus: [AC_C210, AC_GA8]
+      regulatory_reference: "ICAO Annex 6 airworthiness"
+
+    - id: CLUSTER_LAST_LIGHT
+      name: "Day-VFR Limit Exceedance — Schedule Pressure"
+      trigger_conditions:
+        - cumulative_delay_pushes_last_sector_to_last_light
+        - lodge_pressure_to_complete_transfer
+        - no_lighting_at_destination_strip
+      aircraft_focus: all
+      regulatory_reference: "BCAA day-VFR operations regulations"
+
+  output_report_mapping:
+    - scenario_severity: [4, 5]
+      report_type: "FORM_001"           # Mandatory Occurrence Report
+      mandatory_triggers: auto_assign
+    - scenario_severity: [2, 3]
+      report_type: "FORM_002"           # Internal Occurrence Report
+    - scenario_severity: [1]
+      report_type: "FORM_003"           # Voluntary Hazard Report
+
+  agent_instructions: >
+    For each generated scenario:
+    1. Select a perturbation combination from perturbation_axes
+    2. Propagate failure through the interface map — which components are affected?
+    3. Evaluate which barriers are degraded and which hold
+    4. Apply ICAO 5x5 risk matrix: severity x likelihood
+    5. Classify into the nearest high_priority_scenario_cluster
+    6. Generate a structured SMS report JSON payload per output_report_mapping
+    7. POST the payload to the SMS database via the safety agent API
+    8. Ensure is_simulated: true and simulation_scenario_id are always set
+
+# =============================================================================
+# END OF AOSML SYSTEM DEFINITION — Skylink Charter v1.0
+# =============================================================================

@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+*.so
+
+# OS
+.DS_Store
+
+# Generated outputs (run artifacts)
+output/
+test/
+mackair/
